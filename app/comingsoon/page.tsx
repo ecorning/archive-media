@@ -102,7 +102,7 @@ export default function Waitlist() {
       </div>
 
       {/* Contact and social icons */}
-      <div className="py-8 flex flex-col items-center gap-3">
+      <div className="py-8 flex flex-col items-center gap-1">
         <a
           href="mailto:contact@archive.media"
           aria-label="Contact Archive by email"

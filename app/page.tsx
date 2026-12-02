@@ -36,7 +36,7 @@ export default function Home() {
       </p>
 
       {/* Contact and social icons */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
         <a
           href="mailto:contact@archive.media"
           aria-label="Contact Archive by email"
