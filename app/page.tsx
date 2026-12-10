@@ -36,7 +36,7 @@ export default function Home() {
       </p>
 
       {/* Contact and social icons */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 grid grid-cols-[max-content] justify-center justify-items-center gap-1">
         <a
           href="mailto:contact@archive.media"
           aria-label="Contact Archive by email"
@@ -44,7 +44,7 @@ export default function Home() {
         >
           CONTACT
         </a>
-        <div className="flex items-center gap-2">
+        <div className="flex w-0 min-w-full items-center justify-between">
           <a href="https://www.instagram.com/archive.media/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
