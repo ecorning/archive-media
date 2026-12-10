@@ -1,6 +1,43 @@
+"use client";
+
 import Image from "next/image";
+import { useRef, useState } from "react";
 
 export default function Home() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  function openSignup() {
+    dialogRef.current?.showModal();
+    document.body.style.overflow = "hidden";
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/comingsoon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: String(form.get("firstName") || "").trim(),
+          lastName: String(form.get("lastName") || "").trim(),
+          email: String(form.get("email") || "").trim(),
+        }),
+      });
+      if (!response.ok) throw new Error("Signup failed");
+      setSubmitted(true);
+    } catch {
+      setError("We couldn’t save your signup. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-black px-6">
       {/* Main row: tagline | logo | contact */}
@@ -23,6 +60,8 @@ export default function Home() {
         <div className="flex flex-1">
           <a
             href="/comingsoon"
+            onClick={(event) => { event.preventDefault(); openSignup(); }}
+            aria-haspopup="dialog"
             className="whitespace-nowrap text-[clamp(10px,1.4vw,14px)] tracking-wide text-white/90 underline underline-offset-4 hover:text-white"
           >
             be the first to listen
@@ -69,6 +108,47 @@ export default function Home() {
           </a>
         </div>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="signup-title"
+        onClose={() => { document.body.style.overflow = ""; }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                event.clientY < bounds.top || event.clientY > bounds.bottom) {
+              event.currentTarget.close();
+            }
+          }
+        }}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto border border-white/20 bg-black p-8 text-white shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm sm:p-10"
+      >
+        <button
+          type="button"
+          aria-label="Close signup"
+          onClick={() => dialogRef.current?.close()}
+          className="absolute right-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center text-2xl text-white/60 hover:text-white"
+        >×</button>
+        <Image src="/archive-logo.webp" alt="Archive Media" width={400} height={200} className="mx-auto mb-8 w-[120px]" />
+        <h2 id="signup-title" className="mb-2 text-lg tracking-wide">
+          {submitted ? "thank you" : "join the waitlist"}
+        </h2>
+        <p className="mb-6 text-sm text-white/60" role={submitted ? "status" : undefined}>
+          {submitted ? "we’ll be in touch soon" : "be the first to know when we launch"}
+        </p>
+        {!submitted && (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <input autoFocus aria-label="First name" autoComplete="given-name" type="text" name="firstName" placeholder="first name" required className="min-w-0 border-b border-white/20 bg-transparent py-3 text-base text-white placeholder-white/40 outline-none focus:border-white/60" />
+            <input aria-label="Last name" autoComplete="family-name" type="text" name="lastName" placeholder="last name" required className="min-w-0 border-b border-white/20 bg-transparent py-3 text-base text-white placeholder-white/40 outline-none focus:border-white/60" />
+            <input aria-label="Email" autoComplete="email" type="email" name="email" placeholder="email" required className="min-w-0 border-b border-white/20 bg-transparent py-3 text-base text-white placeholder-white/40 outline-none focus:border-white/60" />
+            {error && <p role="alert" className="text-sm text-white/80">{error}</p>}
+            <button type="submit" disabled={submitting} className="mt-2 cursor-pointer border border-white/20 bg-transparent px-6 py-3 text-sm tracking-wide text-white transition hover:bg-white hover:text-black disabled:opacity-50">
+              {submitting ? "submitting..." : "submit"}
+            </button>
+          </form>
+        )}
+      </dialog>
     </main>
   );
 }
